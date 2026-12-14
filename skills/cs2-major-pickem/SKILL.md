@@ -1,13 +1,15 @@
 ---
 name: "cs2-major-pickem"
-description: "Use when predicting, auditing, or reviewing Counter-Strike 2 Major Pick'Em / Viewer Pass picks, including CS2 Major stages, 3-0, 3-1/3-2, 0-3, playoff brackets, quarterfinals, semifinals, grand finals, diamond coin progression, gold floor strategy, bucket logic, Swiss format, team form, rosters, maps, and stage-by-stage prediction cards."
+description: "Use when planning lock reminders, checking saved cards, predicting, auditing, or reviewing Counter-Strike 2 Major Pick'Em / Viewer Pass picks, including CS2 Major stages, 3-0, 3-1/3-2, 0-3, playoff brackets, quarterfinals, semifinals, grand finals, diamond coin progression, gold floor strategy, bucket logic, Swiss format, team form, rosters, maps, and stage-by-stage prediction cards."
 ---
 
 # CS2 Major Pick'Em Skill
 
 ## Purpose
 
-Produce stage-by-stage CS2 Major Pick'Em cards and audits that optimize for coin progression.
+Produce one traceable card per stage. Separate the **forecast**, **saved picks** and **earned challenges**. Start with [stage control](references/stage-control.md), including on later reminder runs. Never submit or spend for the player.
+
+The examples below describe a known format, not permanent rules. For each new Major, verify its specific format, Viewer Pass, submission and accuracy conditions, and tier thresholds before applying them. For the usual ten-slot Swiss challenge:
 
 - `5 correct = pass`
 - `4 or fewer = fail`
@@ -23,11 +25,11 @@ Swiss stages and playoffs use different scoring. Do not apply Swiss bucket logic
 
 Never make or audit a current-stage prediction from stale memory alone.
 
-Before every current card or live audit, verify current data from live sources. If browsing or current data access is unavailable, say the output is blocked or low-confidence and ask the user for current screenshots/data.
+Before every current card or live audit, verify current data from live sources. If browsing or current data access is unavailable, give a provisional watchlist only. Name the missing facts and ask for only the missing evidence, redacted. Never label it ready to save.
 
 Source priority:
 
-1. Official Valve, in-game Pick'Em, BLAST/ESL/tournament page: stage teams, lock status, challenge rules, official schedule.
+1. Correct in-game event, stage tab, countdown, saved slots and challenge ticks first; then Valve's event notice. Use the organizer for field, event format and first match, **not** a substitute lock. Reconcile conflicts before finalizing.
 2. HLTV event page: live Swiss records, matchups, rankings, results, round difference, odds, match pages, roster pages, map stats.
 3. Liquipedia: tournament format and bracket/Swiss cross-check.
 4. Team, match, odds, and recent-event pages: roster changes, player form, vetoes, map pool, recent LAN results.
@@ -78,6 +80,11 @@ Playoff rules:
 
 ## Stage Gate
 
+- Reopen the private ledger for this Major and stage. Never borrow another stage's date, team IDs or picks. Verify the correct tab is editable; store the exact lock, first match, check time and input cutoff separately (source zone, UTC and player's local time). Until resolved, work to the earliest plausible deadline. If locked, **audit-only**. No lock inferred from a fixture.
+- Run `node scripts/stage.mjs <private-card.json>` from the skill directory for supported cards. It checks stage identity, freshness, canonical IDs and consistency. A `ready-for-player` result is not a save. `planUTC` is advice only; use the opt-in, stop and deduplication rules in [stage control](references/stage-control.md). Unknown formats require manual verification, not a forced profile.
+- Save the first complete, verified recommendation as one versioned snapshot. Reuse it; change only on material new evidence before lock, with exact deltas. Have the player **save, reopen and compare every slot**. `saved-reported` stops reminders but does not verify contents, accuracy or coin credit. Opt-out stops this event, not just today's alert.
+- If the stage is already underway, never create a “pre-lock” prediction. A post-lock card is **counterfactual** regardless of score. Score the actual saved snapshot separately from the published forecast; if the saved slots are unknown, say so.
+
 Before locking a Swiss prediction card, confirm:
 
 - Stage team list is final.
@@ -102,6 +109,8 @@ Optimize first for reaching at least 5 correct. Chase 6+ only when it does not m
 
 Use [the Swiss forecast workflow](references/swiss-forecast.md) when the current format and inputs are verified. Simulate complete brackets with the correct pairing and series rules, then compare full cards on the share of runs with at least five hits. Use current HLTV/VRS, two-sided match odds, roster and form evidence, and likely maps. Stage 1 has no same-event form; for later stages check the actual matches of the teams that qualified. Describe probabilities as model estimates and projected vetoes as unconfirmed.
 
+Read the forecast's `sensitivity` block. Compare the training leader, worst-scenario challenger and rank baseline on the same held-out draws. Report P(5+), scenario range, the weakest exact slot and the chance of no sweep **and** no winless hits. A top card with a one-in-three pass estimate is still more likely to miss. State when the ordering flips; no post-hoc tuning or untested rescue swap. See [decision policy](references/swiss-forecast.md#deciding-between-close-cards).
+
 Check whether both 3-0 picks can sweep together. If both instead finish 3-1/3-2, at most four middle picks can hit, so a winless pick is required. A missed sweep that is eliminated does not take a middle slot. Compare whole-card outcomes; do not apply a second penalty to results that already account for these dependencies.
 
 Preserve each pre-lock card, its date and sources, and append the outcome after the stage. Keep live cards, reconstructed cards, and retrospective backtests distinct.
@@ -124,7 +133,7 @@ Bucket heuristics:
 - `3-1/3-2`: high advancement floor, enough map depth to recover, but likely to drop one match or face another elite team.
 - `0-3`: weak opener plus weak recovery path against likely 0-1 and 0-2 opponents, shallow map pool, weak recent form, poor BO3 resilience.
 
-Do not pick `0-3` from a hard opener alone. Do not put a top team in `3-1/3-2` if its most likely bucket is actually `3-0`.
+Do not pick `0-3` from a hard opener alone. Test a sweep/middle swap against the **whole** card; a team's most likely bucket alone cannot settle that allocation.
 
 ## Playoff Prediction Method
 
@@ -149,7 +158,9 @@ Playoff heuristics:
 
 ## Required Output Fields
 
-Every prediction or audit must include pass-threshold math:
+Lead with stage key + card ID/revision, verification and cutoff times, exact lock (or unknown) vs first match, save state and the one next action. State any assumptions about activation or ticks. For playoffs use the separate mission table below, not Swiss math.
+
+For a verified five-of-ten Swiss format, report exact-bucket math:
 
 - `locked_correct`
 - `locked_wrong`
@@ -165,7 +176,7 @@ Calculation:
 - Before a stage, use the simulator's `openingScoreUpperBound` where supported. It removes impossible same-bucket opener pairs, but it is not a proven attainable score.
 - `pass` if `locked_correct >= 5`
 - `fail` if `max_possible_correct < 5`, or the stage is complete and `locked_correct < 5`
-- `still alive` otherwise
+- Otherwise report `still alive` only with a feasible route; if only an upper bound is known, label feasibility unverified. These are card outcomes, not confirmation of an account tick.
 
 Every prediction card must also include:
 
@@ -183,7 +194,7 @@ Use when picks are not locked yet and the stage gate is satisfied.
 ```text
 Source timestamp: <date/time/timezone>
 Stage format: <Swiss format, BO1/BO3 detail>
-Status: lockable
+Status: <provisional / ready-for-player / saved-reported / saved-verified / audit-only>
 
 In-game card
 3-0: <Team>, <Team>
@@ -248,19 +259,19 @@ Sources
 
 Use after a stage is complete.
 
-- List final score and pass/fail/good status.
+- List forecast score by bucket, saved-card score if known, and actual submission and accuracy ticks separately. Never infer ticks from a theoretical pass.
 - Identify exact bucket misses.
 - Preserve useful lessons for the next stage.
 - Do not reuse previous-stage conclusions blindly.
 
 ### Playoff Bracket
 
-Use when Swiss stages are complete and playoff picks are not locked yet.
+Use after verifying the bracket and how many locks the event has. If one lock covers all rounds, deliver all seven picks together; no assumed later semifinal or final window. Validate every changed feeder and downstream pick.
 
 ```text
 Source timestamp: <date/time/timezone>
 Stage format: <single elimination, QF/SF/GF BO3/BO5 detail>
-Status: lockable
+Status: <provisional / ready-for-player / saved-reported / saved-verified / audit-only>
 
 Playoff bracket
 Quarterfinals:
@@ -309,7 +320,7 @@ Mission status
 quarterfinal mission: <pass/fail/still alive>
 semifinal mission: <pass/fail/still alive>
 champion mission: <pass/fail/still alive>
-overall playoff status: <pass/fail/still alive>
+remaining achievable missions and coin range: <verified / conditional / unknown>
 
 Mistake review
 <Bracket path, champion fragility, map veto miss, upset miss, stale data, etc.>

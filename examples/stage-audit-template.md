@@ -8,7 +8,10 @@ Audit my card:
 Major: <major name>
 Stage: <stage name>
 
-My picks:
+Card revision, evidence cutoff and stage lock: <timestamps and zones>
+Save evidence: <unknown / reported / reopened and verified>
+Viewer Pass, submission tick and accuracy tick: <each confirmed / missed / unknown>
+My picks (identify forecast vs saved snapshot; never mix them):
 3-0: <team>, <team>
 3-1/3-2: <team>, <team>, <team>, <team>, <team>, <team>
 0-3: <team>, <team>
@@ -26,6 +29,6 @@ Return:
 - max_possible_correct
 - status
 - Path to pass
-- Mistake review
+- Mistake review by bucket and comparison with frozen baseline; exclude post-lock reconstructions from live history
 - Sources
 ```

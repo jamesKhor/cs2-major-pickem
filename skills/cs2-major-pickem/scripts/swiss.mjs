@@ -155,10 +155,12 @@ function rates(trials) {
 
 function evaluate([a, b, c], trials, details = false) {
   let passes = 0, sum = 0, doubleSlide = 0, slidePass = 0, doubleFail = 0, failPass = 0;
+  let noExtreme = 0, noExtremePass = 0;
   const histogram = Array(11).fill(0);
   for (let i = 0; i < trials.length; i += 3) {
     const sweeps = pop[a & trials[i]];
-    const total = sweeps + pop[b & trials[i + 1]] + pop[c & trials[i + 2]];
+    const winless = pop[c & trials[i + 2]];
+    const total = sweeps + pop[b & trials[i + 1]] + winless;
     passes += total >= 5;
     sum += total;
     if (!details) continue;
@@ -167,6 +169,10 @@ function evaluate([a, b, c], trials, details = false) {
       doubleFail++;
       failPass += total >= 5;
     }
+    if (!sweeps && !winless) {
+      noExtreme++;
+      noExtremePass += total >= 5;
+    }
     if ((a & trials[i + 1]) === a) {
       doubleSlide++;
       slidePass += total >= 5;
@@ -174,6 +180,7 @@ function evaluate([a, b, c], trials, details = false) {
   }
   const n = trials.length / 3;
   return { pass: passes / n, mean: sum / n, ...(details && { histogram,
+    noExtreme: noExtreme / n, passGivenNoExtreme: noExtreme ? noExtremePass / noExtreme : null,
     doubleSlide: doubleSlide / n, passGivenDoubleSlide: doubleSlide ? slidePass / doubleSlide : null,
     doubleFail: doubleFail / n, passGivenDoubleFail: doubleFail ? failPass / doubleFail : null }) };
 }
@@ -263,6 +270,15 @@ function validateInput(input, nTrain, nTest) {
   }
 }
 
+// Candidate order is pooled training rank. Within 0.5 percentage point of
+// the leader, prefer the highest worst-scenario pass rate; retain order on ties.
+export function robustIndex(rows) {
+  const mean = row => row.reduce((sum, p) => sum + p, 0) / row.length;
+  const cutoff = mean(rows[0]) - 0.005;
+  return rows.reduce((best, row, i) =>
+    mean(row) >= cutoff && Math.min(...row) > Math.min(...rows[best]) ? i : best, 0);
+}
+
 export function forecast(input, nTrain = 4500, nTest = 25000) {
   validateInput(input, nTrain, nTest);
   const names = input.teams.map(t => t.name);
@@ -272,6 +288,9 @@ export function forecast(input, nTrain = 4500, nTest = 25000) {
   const trainingRates = training.map(rates);
   const variants = training.map((t, i) => candidates(t, named.map(([, c]) => c), [trainingRates[i]])[0].card);
   const search = candidates(pooled, [...named.map(([, c]) => c), ...variants], [rates(pooled), ...trainingRates]);
+  // Select before generating held-out trials. Do not optimize on evaluation results.
+  const near = search.filter(c => c.pass >= search[0].pass - 0.005);
+  const robust = near[robustIndex(near.map(({ card }) => training.map(t => evaluate(card, t).pass)))];
   const testing = input.scenarios.map((s, i) => simulate(input, s, nTest, 902681 + i * 971));
   const heldOut = join(testing);
   const render = (label, card) => ({ label, card: card.map(m => names.filter((_, i) => m & (1 << i))),
@@ -279,9 +298,18 @@ export function forecast(input, nTrain = 4500, nTest = 25000) {
     ...evaluate(card, heldOut, true), byScenario: Object.fromEntries(testing.map((t, i) =>
       [input.scenarios[i].name, evaluate(card, t).pass])) });
   const testRates = rates(heldOut);
-  return { searchCount: search.length, trials: heldOut.length / 3,
+  const leader = render('pooled search #1', search[0].card);
+  const challenger = render('training floor choice', robust.card);
+  const differences = input.scenarios.map(s => challenger.byScenario[s.name] - leader.byScenario[s.name]);
+  const sensitivity = {
+    challenger, delta: challenger.pass - leader.pass,
+    floor: Math.min(...Object.values(challenger.byScenario)),
+    leaderFloor: Math.min(...Object.values(leader.byScenario)),
+    leadFlips: Math.min(...differences) < 0 && Math.max(...differences) > 0,
+  };
+  return { searchCount: search.length, trials: heldOut.length / 3, sensitivity,
     bucketRates: names.map((name, i) => [name, ...testRates.map(r => r[i])]),
-    cards: [...search.slice(0, 8).map(({ card }, i) => render(`pooled search #${i + 1}`, card)),
+    cards: [leader, ...search.slice(1, 8).map(({ card }, i) => render(`pooled search #${i + 2}`, card)),
       ...variants.map((card, i) => render(input.scenarios[i].name, card)),
       ...named.map(([label, card]) => render(label, card))] };
 }

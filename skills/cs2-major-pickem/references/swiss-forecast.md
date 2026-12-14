@@ -65,3 +65,11 @@ card. A candidate with a higher mean is not necessarily more likely to pass.
   in-game. A failed Swiss accuracy challenge does not block the next stage.
 - For playoffs, verify which matches count in-game. A new third-place match
   on the schedule does not by itself add a prediction or challenge.
+
+## Deciding between close cards
+
+1. Keep the full-card objective P(5+). Evaluate the best pooled training card, a rank-first baseline and at least one complete alternative that changes the most uncertain sweep, winless or middle slot. Use the same frozen inputs and shared simulated stages. Validate the entire swap and compare each scenario, not just the mean.
+2. The simulator keeps its pooled leader and also preselects `sensitivity.challenger` on **training draws only**. Among searched cards within 0.5 percentage point of the leader's pooled training pass rate, choose the one with the highest worst-scenario training pass rate. This is a preset tolerance, not a confidence interval or proof of improvement. The two may be the same. Choose the decision policy before evaluation; don't repeatedly mine the held-out draws.
+3. On fresh evaluation draws show both pass rates, their worst scenarios (`leaderFloor`, `floor`), and `delta` (challenger minus leader; multiply by 100 for percentage points). `leadFlips` flags opposite ordering across scenarios for that pair. If ambiguous, say so, lower confidence and explain the more stable option; avoid last-minute tinkering over tiny margins.
+4. For each proposed extreme, show its **exact** bucket rate, not advancement. Report `noExtreme` (neither sweep nor winless picks score) and `passGivenNoExtreme` (null if never seen). With zero extremes, passing needs at least five of six middle picks. Inspect both misses and identify the weakest path or veto assumption, not just the weakest team.
+5. After the stage, report per-bucket hits, wrong-bucket advancers and outright misses. Evaluate frozen alternatives and baseline separately, never replace the original. Track live pass frequency, per-stage Brier loss `(forecast P(5+) - actual pass indicator)^2` and calibration over multiple untouched stages; one miss cannot justify retuning the weights. Keep late, recovered and backtest cards outside the live denominator.

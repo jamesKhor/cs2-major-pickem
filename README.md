@@ -9,9 +9,13 @@ We **aim for Diamond first, with Gold as the fallback**. Neither is guaranteed. 
 - Swiss stages: `5 correct = pass`, `4 or fewer = fail`, `6+ = good`
 - Playoffs: satisfy the in-game bracket missions, usually 2 quarterfinal winners, 1 semifinal winner, and the champion
 
-## Current Picks: Singapore 2026 Stage 1
+## Next stage checklist
 
-Final pre-lock card, November 23, 2026. The first match is at 12:00 noon SGT (UTC+8) on November 24; follow the in-game countdown. Activate the Singapore Viewer Pass before the stage and save all 10 picks for coin credit.
+Start with [stage control](skills/cs2-major-pickem/references/stage-control.md). Confirm the specific in-game lock and challenge text, not just the first match. Keep one versioned recommendation, a separate saved-card snapshot and a separate tick ledger. The Stage 1 comparison below now includes a [sensitivity check](skills/cs2-major-pickem/references/swiss-forecast.md#deciding-between-close-cards). No tool here submits picks or schedules alerts.
+
+## Archived Picks: Singapore 2026 Stage 1
+
+Final pre-lock card, November 23, 2026. **Forecast: 3/10, missed** (0 sweep, 3 middle, 0 winless). This is not proof of submission or in-game credit.
 
 | Bucket | Picks |
 | --- | --- |
@@ -26,7 +30,7 @@ Final pre-lock card, November 23, 2026. The first match is at 12:00 noon SGT (UT
 | Major | Stage 1 | Stage 2 | Stage 3 | Playoffs | Coin |
 | --- | --- | --- | --- | --- | --- |
 | [IEM Cologne 2026](predictions/2026-iem-cologne/README.md) | 3/10, fail | 5/10, pass | 3/10, fail | 3/4 QF, 1/2 SF, champion missed | **Gold** |
-| [PGL Singapore 2026](predictions/2026-pgl-singapore/README.md) | Card published, result pending | Awaiting field | Awaiting field | Awaiting bracket | Pending |
+| [PGL Singapore 2026](predictions/2026-pgl-singapore/README.md) | 3/10, fail | Not archived | Not archived | Not archived | Unverified |
 
 The [prediction archive](predictions/README.md) keeps exact cards next to their outcomes, including misses. The [2024-2025 historical backtests](docs/BACKTEST_REPORT.md) are retrospective and do not count as live predictions.
 
@@ -189,7 +193,7 @@ Replay real brackets to test rules, then compare forecast versions using only da
 Reproduce the main Singapore comparison from the repository root:
 
 ```sh
-node --test skills/cs2-major-pickem/scripts/swiss.test.mjs skills/cs2-major-pickem/scripts/coin.test.mjs
+node --test
 node skills/cs2-major-pickem/scripts/swiss.mjs predictions/2026-pgl-singapore/stage-1-input.json 12000 60000
 ```
 
@@ -261,7 +265,7 @@ The agent must verify current data before a live card:
 3. Liquipedia for format and bracket cross-checks
 4. Recent match, roster, map-pool, and two-sided opener odds
 
-If live sources are unavailable, the agent should say the card is blocked or low-confidence instead of pretending.
+If live sources are unavailable, give a provisional watchlist, not a final card.
 
 ## Basic Usage
 
@@ -297,7 +301,7 @@ Optimize for the coin missions first: quarterfinals, semifinals, champion.
 
 ## Output Standard
 
-Every prediction or audit should include:
+Include stage key, revision, cutoff, lock vs first match, save status and sources. For playoffs use separate round missions. Swiss output should include:
 
 - Source timestamp
 - Exact in-game buckets or playoff bracket picks
