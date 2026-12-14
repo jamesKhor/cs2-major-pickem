@@ -4,7 +4,7 @@
 
 ## Stage 1
 
-**Final pre-lock recommendation:** November 23, 2026 (UTC+8). **Result: pending.** The first matches begin November 24 at noon local time. Follow the in-game countdown; activate the pass and save all 10 slots ahead of lock for coin credit.
+**Final pre-lock recommendation:** November 23, 2026 (UTC+8). **Forecast result: 3/10, missed.** The first matches began November 24 at noon local time. In-game submission and ticks are not verified by this archive.
 
 | Bucket | Final picks |
 | --- | --- |
@@ -36,16 +36,31 @@ node skills/cs2-major-pickem/scripts/swiss.mjs predictions/2026-pgl-singapore/st
 
 ### Stage 1 results
 
-Pending. Append the final records and exact hit count after the stage; do not change the picks above.
+Scored December 14, 2026 from [HLTV's Stage 1 standings](https://www.hltv.org/events/9303/pgl-major-singapore-2026-stage-1) and [match results](https://www.hltv.org/major/matches). The original card and input file are unchanged. PARIVISION is PVISION in the snapshot; BC.Game is GOSH. Each team counts once.
+
+| Final record | Teams |
+| --- | --- |
+| 3-0 | Ninjas in Pyjamas, FlyQuest |
+| 3-1 | PARIVISION, Eternal Fire, Liquid |
+| 3-2 | 100 Thieves, Lynn Vision, Imperial |
+| 2-3 | M80, HEROIC, Wildcard |
+| 1-3 | 9z, FaZe, Chinggis Warriors |
+| 0-3 | BC.Game, DENDELE |
+
+**0/2 sweep + 3/6 middle + 0/2 winless = 3/10.** Only the three 3-1 teams hit. NiP swept from the middle row; 100 Thieves and Lynn Vision both advanced 3-2 from opposite extremes. When two teams picked in the extremes finish in the middle, only four middle hits remain available. With no extreme hit this card could not pass.
+
+**Retrospective diagnostic, not a new forecast.** Across the same 180,000 frozen-input draws, neither extreme bucket scored in 45,680 runs (25.38%); only 527 of those passed (1.15%). The pooled and training-floor selections coincided, with estimated pass rates of 32.64–34.63% across scenarios. Swapping HEROIC/PVISION reversed the order in some scenarios but actually scored 2/10. The rank-first card also scored 2/10. None of the ten named cards in the [snapshot](stage-1-input.json) passed (best 4/10). A small modeled edge did not protect against missing both extremes. This one event cannot validate a better model.
+
+Run `node --test predictions/2026-pgl-singapore/stage-1.test.mjs` from the repository root to rescore the frozen picks independently of the simulator.
 
 ## Stage 2
 
-Awaiting confirmed qualifiers and openers. Scheduled November 28 to December 1.
+No pre-lock card archived here. Scheduled November 28 to December 1.
 
 ## Stage 3
 
-Awaiting confirmed qualifiers and openers. Scheduled December 2 to 6 (all BO3).
+No pre-lock card archived here. Scheduled December 2 to 6 (all BO3).
 
 ## Playoffs
 
-Awaiting the final bracket. Scheduled December 10 to 13. Check the in-game bracket before deciding whether any third-place match counts toward Pick'Em.
+No pre-lock bracket archived here. Scheduled December 10 to 13. [Valve's notice](https://store.steampowered.com/news/app/730/view/694279538276829775) required all picks before the first playoff match.

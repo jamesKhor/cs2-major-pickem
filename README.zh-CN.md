@@ -11,7 +11,11 @@
 - 瑞士轮阶段：`5 个正确 = 通过`，`4 个或更少 = 失败`，`6 个以上 = 好结果`
 - 季后赛阶段：通常需要猜中至少 2 个四分之一决赛胜者、至少 1 个半决赛胜者，以及最终冠军
 
-## 当前预测：新加坡 Major 2026 第一阶段
+## 下一阶段核对
+
+先核实本届游戏内任务、对应阶段的锁定倒计时和首场赛程。预测版本、实际保存卡和游戏内任务勾选分开记录。参见[阶段核对流程](skills/cs2-major-pickem/references/stage-control.md)与[备选卡敏感性分析](skills/cs2-major-pickem/references/swiss-forecast.md#deciding-between-close-cards)。工具不会自行提交或创建提醒。
+
+## 历史预测：新加坡 Major 2026 第一阶段
 
 | 分组 | 队伍 |
 | --- | --- |
@@ -19,7 +23,7 @@
 | **3-1 / 3-2** | PVISION、Liquid、Ninjas in Pyjamas、FaZe、Eternal Fire、M80 |
 | **0-3** | Chinggis Warriors、Lynn Vision |
 
-首场比赛于 11 月 24 日中午 12:00（中国 / 新加坡时间）开始。请以游戏内倒计时为准，提前激活观赛通行证并保存全部 10 项预测。
+11 月 23 日的赛前预测卡得 **3/10，未通过**。只有中间组的 PVISION、Liquid 和 Eternal Fire 命中。这不是对游戏内实际提交或任务勾选的确认。
 
 [新加坡完整预测与结果](predictions/2026-pgl-singapore/README.md) · [预测档案](predictions/README.md)
 
@@ -215,7 +219,7 @@ Optimize for the coin missions first: quarterfinals, semifinals, champion.
 
 ## 输出标准
 
-每次预测或审核都应该包含：
+季后赛按各轮任务单独计算。瑞士轮预测或审核应包含：
 
 - 来源时间戳
 - 精确的游戏内 bucket 或 playoff bracket

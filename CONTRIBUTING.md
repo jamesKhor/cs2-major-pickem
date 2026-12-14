@@ -13,7 +13,7 @@ Use a pull request for every change to `main`, including solo maintenance, docum
 5. When ready to land the change, merge the PR on GitHub. Do not push the commit directly to `main`.
 
 ```sh
-node --test skills/cs2-major-pickem/scripts/swiss.test.mjs skills/cs2-major-pickem/scripts/coin.test.mjs
+node --test
 node skills/cs2-major-pickem/scripts/swiss.mjs predictions/2026-pgl-singapore/stage-1-input.json 12000 60000
 ```
 
